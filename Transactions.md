@@ -117,3 +117,11 @@ PRECHECK
 - `install.sh:replace_singbox_binary_atomically()` 与 Agent upgrade：继续保持现有配置、服务活动状态和回滚契约，后续迁移时必须复用真实回归和 Docker 验证。
 - `systemctl`、防火墙、QoS、ACME、Warp、SubMan API 写入和配置重建：按操作边界分别补充 prepare/validate/commit/postcheck/rollback，不用全局替换旧 `log_error`。
 - `uninstall.sh` 的本地 `exec` 委托：当前没有远程下载最终路径问题；若未来增加远程 fallback，必须复用 Bootstrap 的完整下载和身份校验。
+
+## 生成基线与手工扩展
+
+`managed-config.generated.json` 记录最近一次完整生成的受管投影，不包含合并后新增的手工扩展。全局生成先做三方合并，再校验完整候选并备份、发布；生成基线和 `.bak` 同处项目目录，纳入现有整目录快照及失败恢复。tag 冲突、无效基线、无法合并的同时修改均在发布前失败。实例操作从现场配置构造候选，仅替换原 store 中归属明确的 tag，不按协议类型批量删除手工入口。
+
+计时提示只写 stderr，不改变成功/失败状态，也不改变事务的信号处理与回滚责任。计时进程关闭继承的管理锁描述符，避免操作完成后仍占锁；通过独立 Bash 和私有就绪管道启动，避免极快操作提前终止计时器时触发调用方的退出清理。
+
+防火墙目标按配置分类和 tag 共同确定归属，使用当前协议状态、实例 tag、启用的高级组件及本次已校验的候选 tag，不将手工监听加入规则或引用。手工监听共存时，旧菜单改用按地址和传输区分的防火墙事务；临时日志位于项目目录旁的 `sing-box-vps.firewall-reconcile.*`，权限 600。成功或完整回滚后清理；回滚失败时保留日志并报告路径，中断也会尝试回滚。
