@@ -1,5 +1,8 @@
 # sing-box 1.14.x 协议能力核对矩阵
 
+当前节点交互为分享 URI/二维码与 SubMan；无标准无损 URI 的协议可通过 `agent links` 读取单节点 outbound。完整客户端配置文件导出和设备分流已删除。下文旧验收记录中的完整导出结果仅为历史证据，表格“导出”列当前指单节点连接材料，不代表完整客户端配置功能。当前网络契约见[服务端网络管理精简](https://github.com/KnowSky404/sing-box-vps/blob/main/docs/specs/server-only-network.zh-CN.md)。
+
+
 本文保留历史能力审计及后续增量。带日期的运行结果、上游版本查询、源码路径和临时缓存均属于当时快照，不表示本轮重新验证或当前环境仍有相同文件。当前命令面以 `sbv agent capabilities --json` 为准。
 
 当前新建监听默认值见[默认双栈监听契约](https://github.com/KnowSky404/sing-box-vps/blob/main/docs/specs/default-dual-stack-listeners.zh-CN.md)：14 个结构化代理协议使用单个 `::` 双栈 socket，保留已有实例和显式地址；REALITY 与 legacy 入口仍按全局入站模式。该契约单列新默认值的验收要求，下文历史数据面证据不能代替本次验收。
