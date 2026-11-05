@@ -18,6 +18,21 @@ The additive `protocol_registry` in `sbv agent capabilities --json` describes ea
 核心更新发布经过校验的 root:root 新文件，失败则恢复旧字节及原始属主；
 未受管外部库不自动接管。
 
+## Repository Review And Merge
+
+Complete local review of the current HEAD and full branch diff before every push
+or PR. Remote GPT/Codex reviews are automatic only: do not post review requests or
+use draft/ready transitions, empty commits or other actions to retrigger a bot.
+Wait only for a Security Review automatically started for the current head, and
+resolve its findings. An automatic code review adds no waiting gate; handle any
+issues it has already reported. If no bot was automatically triggered, record
+`not_triggered` and directly rebase merge after local review, necessary validation
+and required GitHub checks pass. An automatic code review without an automatic
+Security Review likewise adds no remote wait. Never label absent review as passed,
+or treat running, failed, cancelled or unreadable state as no trigger. Recheck the
+same conditions after a head change without manually requesting another review.
+See [Development](https://github.com/KnowSky404/sing-box-vps/wiki/Development).
+
 ## Operation Discovery
 
 Start each task with `sbv commands --json`, then inspect one stable operation ID
@@ -355,6 +370,17 @@ read `--expected-revision` from the same state snapshot before a write.
 `tuic`, `hysteria`, `naive` and `shadowtls`. Instance writes support every ID
 except `vless-reality`; only `mixed` supports `migrate`. `view` and `diagnose`
 are redacted reads, while `export` and component export are sensitive.
+
+REALITY regional SNI seeds have development-time public DNS/TLS evidence in
+`docs/verification/reality-region-candidates.json`; refresh it with
+`bash scripts/check-reality-region-candidates.sh NEW_OUTPUT_DIRECTORY` whenever
+changing the candidates or pinned checker. Require complete DNS endpoint coverage
+and passing basic TLS/compatibility checks; preserve ancillary WARN/unknown risks.
+The current pools contain 5/5/5/5/3 seeds for HK/US-LAX/DE-FRA/JP-TYO/KR-SEL.
+Development eligibility does not accept warnings for the user or bypass the fresh
+installation-time checker. REALITY writes remain catalogued as interactive-only;
+do not synthesize prompt answers. See [Getting Started](https://github.com/KnowSky404/sing-box-vps/wiki/Getting-Started#内置地区候选)
+and [Development](https://github.com/KnowSky404/sing-box-vps/wiki/Development#reality-地区候选的开发门槛).
 
 - `status --json` is safe for routine diagnostics. It reports script/core/service/path/protocol state plus inbound/outbound stack modes, BBR, REALITY instance/QoS counts, and whether SubMan is configured; it does not return credentials.
 - `capabilities --json` is read-only and returns the supported protocol/feature matrix plus safety labels. `upgrade-check --json 1.14.0` is read-only and must precede an upgrade; require `ready=true` and `blockers=[]`. Its `target_binary_validation.performed=false` means target validation is deferred to the guarded apply transaction, not that compatibility was already proven.
