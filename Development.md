@@ -2,10 +2,12 @@
 
 本流程适用于所有功能迭代和 Bug 修复。项目规约以 [AGENTS.md](https://github.com/KnowSky404/sing-box-vps/blob/main/AGENTS.md) 为准；纯文档等其他改动也可使用相同流程。
 
+[AGENTS.md](https://github.com/KnowSky404/sing-box-vps/blob/main/AGENTS.md) 第 4.2、4.2.1 和 6 节定义风险、验证、授权及交付门禁。采用 [Manifest 工程规范](https://github.com/KnowSky404/Manifest/blob/6f387de5065b6ffc475908880362939185ff89d7/docs/AI_NATIVE_DEVELOPMENT_WORKFLOW.md)，版本由仓库固定。
+
 1. **准备**：检查当前工作区、已有 worktree 和分支，保留其他工作。获取远程默认分支的最新状态，从该基线为本次任务创建独立分支和 worktree；不要在默认分支直接开发或推送。
 2. **实现与验证**：在任务 worktree 中完成修改，按 [AGENTS.md](https://github.com/KnowSky404/sing-box-vps/blob/main/AGENTS.md) 第 4.2 节的测试边界，根据实际行为影响选择最小充分验证集合，先说明选择依据。普通文档、版本展示和菜单文案不因位于安装器内就触发大范围回归；配置变化必须对受影响配置执行 `sing-box check`，服务、网络和生命周期变化必须覆盖对应真实运行态。仅在核心版本或格式迁移、共享逻辑广泛影响或范围无法可靠界定、明确要求全量或完整发布验收时执行全量。记录实际命令、通过、失败、未执行项及原因；符合复用条件的既有结果可复用。
 3. **提交与本地审查**：只提交本次任务相关内容，使用原子的 Conventional Commits。每次原子提交后立即在本地运行 `/review`，记录审查范围、提交 SHA、结果和问题处理情况；如果当前环境没有该入口，审查对应提交的实际差异并记录这是等效本地审查。发现问题时，先修复、完成受影响验证并重新提交，再次本地审查，直到没有未解决问题。脚本版本和 README 版本按项目规约同步。
-4. **推送、创建 PR 与远程审查**：每次推送（包括首次推送和修复后的追加推送）或创建 PR 前，必须先通过本地 `/review` 门禁：覆盖本次待推送的全部提交和任务分支相对基线的完整差异，结果对应当前 HEAD，且没有未解决问题。审查未完成或失败时不得推送或创建 PR；审查后产生新提交或差异变化时，先重新本地审查。推送与随后创建 PR 之间若 HEAD 和差异未变，可复用同一次已完成的本地审查；无 `/review` 入口时按上一步完成等效本地审查。门禁通过后，推送任务分支，创建面向默认分支的 PR，说明变更、验证结果和本地审查证据。只读核对当前 PR head 的必要检查、自动审查记录和未解决意见。远程只保留仓库自动触发的 GPT/Codex Security Review，不手动评论召唤 Code Review 或 Security Review，不通过切换草稿/可审查状态、空提交等方式人为重触发。已自动触发的当前 head Security Review 必须完成且没有未解决问题；排队、运行中、失败、取消或查询失败不能归类为未触发。远程 Code Review 不主动触发、不作为等待条件，已报告的问题仍须核实并处理。明确没有自动触发任何机器人审查时记录 `not_triggered`，本地审查、必要验证及 GitHub 必需检查通过后直接 rebase 合并；只有自动 Code Review 而无自动 Security Review 时，也不增加远程等待门禁。未触发不是安全审查通过，不能将旧 head 的报告冒充当前 head 证据。
+4. **推送、创建 PR 与远程审查**：每次推送（包括首次推送和修复后的追加推送）或创建 PR 前，必须先通过本地 `/review` 门禁：覆盖本次待推送的全部提交和任务分支相对基线的完整差异，结果对应当前 HEAD，且没有未解决问题。审查未完成或失败时不得推送或创建 PR；审查后产生新提交或差异变化时，先重新本地审查。推送与随后创建 PR 之间若 HEAD 和差异未变，可复用同一次已完成的本地审查；无 `/review` 入口时按上一步完成等效本地审查。门禁通过后，先按下方 Actions 授权规则确认推送/PR 不会启动未授权工作流，再推送任务分支，创建面向默认分支的 PR，说明变更、验证结果和本地审查证据。只读核对当前 PR head 的必要检查、自动审查记录和未解决意见。远程只保留仓库自动触发的 GPT/Codex Security Review，不手动评论召唤 Code Review 或 Security Review，不通过切换草稿/可审查状态、空提交等方式人为重触发。已自动触发的当前 head Security Review 必须完成且没有未解决问题；排队、运行中、失败、取消或查询失败不能归类为未触发。远程 Code Review 不主动触发、不作为等待条件，已报告的问题仍须核实并处理。明确没有自动触发任何机器人审查时记录 `not_triggered`，本地审查、必要验证及 GitHub 必需检查通过后直接 rebase 合并；只有自动 Code Review 而无自动 Security Review 时，也不增加远程等待门禁。未触发不是安全审查通过，不能将旧 head 的报告冒充当前 head 证据。
 5. **更新与合并**：解决必要的审查意见和检查失败；如果产生新提交，重新验证受影响内容，先通过本地审查门禁再推送，随后核对最新 head 的必要检查及自动审查状态。只等待实际自动触发的当前 head Security Review；没有自动触发机器人时按上一步直接合并，不补发手动审查请求。门禁满足后直接使用 GitHub 的 rebase 合并，无需再次请求合并确认。若默认分支变化造成冲突或要求更新，先安全解决，再重新验证和确认相应门禁。
 6. **核对与清理**：确认 PR 已合并且远程默认分支包含合并结果，核实远程任务分支已自动删除；若未删除则删除它。检查任务 worktree 的未提交、未跟踪和需要保留的产物；确认安全后移除 worktree 和本地任务分支。不要删除其他工作区或用户数据，清理失败时报告剩余内容。
 
@@ -13,15 +15,70 @@
 
 验证入口支持计划预览、分支基线差异、本地测试组和显式 Docker 场景。选测仍以第 4.2 节的实际行为影响为准；自动映射无法判定的运行时改动必须先明确范围。提交后的任务使用 `--base` 并核对完整分支差异。失败后只重跑失败项和受修复影响的范围。
 
-### CI 定点验证范围
+### GitHub Actions 授权与定点验证
 
-`command-contract` 保留原契约门禁，并通过 `dev/verification/ci.sh BASE` 复用完整差异计划器，追加本次变更的宿主测试。CI 检出 PR head，并保留完整 Git 历史；计划、逐项日志和耗时上传为 `scoped-host-verification`。
+默认不运行 GitHub Actions。开发、修复、提交、推送、PR、合并或发布的授权不等于
+CI 运行授权；没有用户对本次 workflow、ref 和范围的明确授权时，不执行 dispatch、
+rerun 或任何间接启动 CI 的操作。推送、创建或更新 PR、合并、打标签、发布及其他 GitHub 写操作前只读核对工作流启用状态和事件，
+确认不会触发 Actions。无法保证时先停下说明，不先触发再取消。
 
-未知影响需要本分支修改 `.github/verification-scope.txt`。第一行是 `base <merge-base SHA>`，后续每行只接受一个 `--test tests/<name>.sh` 或 `--scenario <name>`；SHA 可用 `git merge-base origin/main HEAD` 获取。PR/本地不接受旧任务未修改的范围、过期基线、helper/容器 fixture、越界路径或任意命令。自动检查继续追加；固定契约列表不能代替作者的影响判断。
+`command-contract.yml` 只保留 `workflow_dispatch`。仓库级 Actions 和此工作流均禁用。
+以下手动运行步骤以受保护的 main 已合入与本页对应的工作流为前置条件。
+获分别明确授权后，由有权限的维护者在 Settings → Actions → General 启用仓库 Actions，
+再在 Actions → Command contract 选择 Enable workflow。运行仍须单独授权，只从受保护的
+`main` 加载可信工作流定义，传入获准的完整候选 head 和比较基线 SHA。通过输入校验的
+宿主运行可取代同驱动、head、base 和核心选项的运行。`scoped-host-verification` 产物
+保留计划、逐项日志、耗时和概要 14 天。GitHub 宿主 runner 使用只读权限，无部署凭据；
+确需新增自动入口或改变必需检查须由 Owner 明确授权。
 
-PR 严格校验 merge-base；GitHub rebase 合并后的受保护 main push，允许已合并范围的旧基线为 push-before 的祖先；并行 PR 已发布相同范围时同样执行。非祖先或无效基线拒绝。专用容器 fixture 仍让完整计划保持 `needs_scope`，CI 独立运行宿主检查并记录 `remote_status=required_not_run`，不能因此宣称专用运行态通过。标准 `run.sh` 的拒绝边界不变。
+```bash
+# 主分支须已包含本页对应工作流，获准后指定候选和基线完整 SHA
+gh workflow run command-contract.yml --ref main -f head_sha="$task_head" -f base_ref="$task_base"
+```
 
-在仓库根目录以具备 fixture 所需 root 权限的环境执行 `bash dev/verification/ci.sh origin/main` 可复现同一入口。CI 强制执行宿主检查，不接受继承的 `VERIFY_SKIP_LOCAL_TESTS` 跳过；明确记录选中的 Docker 未执行；运行态仍须另行执行对应场景并记录证据。`lifecycle_safety` 使用全新 SOCKS 基线，覆盖菜单/CLI 服务保护、真实停服和受管防火墙卸载，恢复安装后执行最终 smoke；原默认 17 场景集合不变。dispatcher 改动自动选分派测试并保留 `needs_scope`，其他探针/产物影响按实际追加。
+选择需要 1.13 和 1.14 的兼容测试时，在获准范围内追加 `-f legacy_core=true`。
+只验证 1.14 时，独立的 1.13 分支留在范围之外，报告显示 1.13 未配置。要求双核心的
+测试和明确选择的核心检查若未运行，仍会阻塞宿主门禁。
+
+输入校验通过后分别检出受保护的工作流提交和候选 SHA，并复核候选 HEAD。比较基线必须属于
+执行本次工作流的受保护 main 历史。尚未集成的候选须用与受保护 main 的实际 merge-base。
+已进入受保护 main 历史的提交，可以用获准的更早祖先作为范围基线。
+受保护提交中的
+`ci.sh` 和计划器验证候选目录。候选选测规则若与受保护版本不同，宿主门禁在执行前退出，
+按变更影响在隔离环境验证新规则和场景。选中的检查若因依赖缺失而跳过，记录为未完成。
+宿主 CI 禁用监听资源测试的 IPv6 通配启动对照和 OpenVPN 系统 TUN 探针。需要这些证据时，
+在获准的隔离运行态环境单独执行。
+候选测试在一次性 runner 内执行，要求事先审查及授权，
+该运行不用于验证不可信候选或充当 PR 必需检查。回读获准的 head、base、
+`command-contract` 终态与宿主结论。手动运行关联加载工作流的 main 提交，候选 SHA 以报告为准。
+在 main 以自身为基线只能跑固定契约。启用前保持现有分支保护。将来若授权自动 PR CI，先验证每个 PR 都会产生稳定的
+`command-contract` 检查且取消/跳过/失败无法通过，再在 main 的 Rules/Protection 中选择
+该检查，保留 PR、线性历史、审查对话和管理员门禁。
+
+选测声明的基线始终与实际比较基线一致，且声明覆盖完整差异。若 rebase 改变了集成基线，
+旧声明不会自动沿用。集成验收可在隔离环境用 `dev/verification/run.sh --base` 和
+明确的 `--test` 或 `--scenario` 参数覆盖实际集成差异，避免把其他 PR 纳入同一轮。
+
+未知影响仍须在分支内更新 `.github/verification-scope.txt`：首行为
+`base <merge-base SHA>`，后续每行一个 `--test tests/<name>.sh` 或 `--scenario <name>`。
+可用 `git merge-base origin/main HEAD` 取得基线。不接受过期范围、helper、容器专用
+fixture、越界路径或任意命令。固定契约列表不能代替影响判断；选择的 Docker 仍是
+独立验收，宿主 CI 用 `required_not_run` 标识。计划和摘要记录 host gate、head/tree、基线、工具版本及逐项结果。
+本地可直接执行
+`bash dev/verification/ci.sh origin/main`，不会调用 GitHub Actions。本地运行应独占 worktree。
+选到需要 UID 0 的存储、安全或系统 fixture 时，使用具备 root 权限的隔离环境。
+选到读取真实核心的宿主测试时，先配置 `SINGBOX_BINARY_114`。双版本兼容性测试还须配置
+`SINGBOX_BINARY_113`，使结果可以绑定实际核心字节。
+选中路由配置或实例基线测试时，使用该 1.14 核心检查生成配置并执行适用的私有路由探针。
+既有路由核心变量可以指定同一个 1.14 核心，冲突的配置会拒绝执行。
+报告记录托管运行的受保护驱动 SHA。选测或执行期间检测到提交或工作区字节变化，或逐项结果与计划不符时，本轮宿主门禁失败。
+工作区的已跟踪和未忽略输入不接受符号链接，避免遗漏链接目标字节。
+可复用的证据限于干净 worktree、相同的工作区摘要和等价工具链。
+
+未授权的 CI 标记 `not_run_not_authorized`，不称为通过。分支保护若要求未运行的
+Actions 检查，保留 PR 并说明所需授权；不得自动运行或移除必需检查。既有失败与
+未解决问题照常保留，禁用工作流不消除失败证据。已授权的运行仅覆盖指定范围，
+不成为未来无关任务的长期授权。
 
 ### 小改动的执行与停止条件
 
@@ -31,6 +88,29 @@ PR 严格校验 merge-base；GitHub rebase 合并后的受保护 main push，允
 
 选定检查通过、完整差异已核对且无新增风险证据后，停止测试并进入提交/审查；同一 HEAD 的一次本地审查可以同时记录原子提交和分支完整差异，无需重复启动。提交号变化、仅追加文档或进入 PR 审查，不使未改变的受测内容自动失效。慢项先定位，不盲目重启全套。安全审查等待单独记录；待审时保留 PR 并报告，不反复跑测试，也不绕过合并门禁。
 
+
+### 稳定候选、完成与交接
+
+日常 DEV 使用隔离数据和模拟对端。运行时变更按风险选择 PRE 等效 Docker 场景或
+经授权的 `sing-box-test`，等候审查和必要检查收敛后只部署稳定候选。共享环境一次
+验收一个候选。用 Git tree、核心版本、构建配置、产物及部署标识绑定验收，核对
+前后实际运行版本并执行受影响行为检查。仓库工作流变更以宿主验证、失败 fixture
+和触发器检查作为隔离验收。
+
+合并前检查默认分支是否推进。若基线增加了影响本次验证或审查的变化，先取得集成
+候选并复验影响范围。rebase 可能只改 SHA；若旧基线仍是候选祖先且默认分支未推进，
+用 `git diff --exit-code <候选head> <合并SHA>` 核对 tree。若默认分支已有独立改动，
+核对实际集成差异及依赖后再确认仍适用的证据。核心、构建输入、受测代码、验证环境
+变化使相应证据失效。仅文档变化且可证明运行和构建输入等价时复用原候选。
+
+发布由另行授权触发，从集成 revision 取用可验证产物，沿用既有生产预检、备份、确认
+和回滚约束。按目标及配置证明候选与发布产物等价。数据迁移需独立恢复点和许可。
+发布后记录实际版本、行为验收及恢复结果。用 PR 分别说明合并和发布状态。收工前以
+Git、检查和环境状态验证交接记录，删除已用完的临时文件。
+
+使用 PR 时间线和本地结果表记录总耗时、PR 开合时间、检查时长、复审轮次、PRE 部署
+次数、上下文恢复，以及适用的生产失败/恢复时间。以同范围的历史记录对照。授权关闭的
+Actions 和未发生的部署分开记，避免计为耗时优化收益。
 
 ### 调度器命令与计划
 
@@ -116,7 +196,6 @@ GitHub 对 `main` 启用 PR、线性历史和已解决审查对话保护，并�
 bash scripts/build-install.sh
 bash scripts/build-command-docs.sh
 bash scripts/build-install.sh --check
-bash scripts/build-command-docs.sh --check
 bash tests/command_catalog_contract.sh
 bash tests/agent_docs_cover_capabilities.sh
 bash tests/wiki_documentation.sh
@@ -124,7 +203,7 @@ bash tests/wiki_documentation.sh
 
 [命令操作目录](https://github.com/KnowSky404/sing-box-vps/wiki/Command-Catalog) 由运行时嵌入式目录生成，不手工编辑。Agent-CLI 维护使用规则，Agent-Runbook 维护操作和恢复流程，`docs/agents/llms.txt` 与 operator skill 维护读取导航；按实际影响调整相关文档，不能用生成参考替代手写事务说明。具体契约见 [AI Native SPEC](https://github.com/KnowSky404/sing-box-vps/blob/main/docs/specs/ai-native-operations.md)。
 
-`docs` 验证组包含命令契约和文档同步检查；GitHub 的 `Command contract` 工作流运行构建一致性、命令目录、文档和版本检查。该轻量门禁不执行全协议或生产验证，也不替代行为变化所需的运行态验证、当前 HEAD 本地审查和实际自动触发的远程安全审查。
+`docs` 验证组包含命令契约和文档同步检查；GitHub 的 `Command contract` 工作流只在用户明确授权后手动运行构建一致性、命令目录、文档和版本检查。该轻量门禁不执行全协议或生产验证，也不替代行为变化所需的运行态验证、当前 HEAD 本地审查和实际自动触发的远程安全审查。
 
 ## 模块化源码与单文件构建
 
